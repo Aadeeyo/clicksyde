@@ -209,27 +209,27 @@ window.CS = {
 
   /* CHAPTER 05: the fun facts that open the About page (flip cards). PLACEHOLDER answers for the team to make their own. */
   facts: [
-    { q: "Favourite food?", a: "Jollof. Which jollof is an ongoing office debate we refuse to settle publicly.", tag: "Asked by everyone" },
-    { q: "Favourite colour?", a: "This orange. We had it matched off a sunset. Okay, off a screen. Still counts.", tag: "Obviously" },
-    { q: "Why 'Clicksyde'?", a: "Because every brand wants to be on the side people click. That's the whole job.", tag: "The name" },
-    { q: "What do you argue about?", a: "Kerning, captions, and whether a meme is still funny after 48 hours.", tag: "Office life" },
-    { q: "What's on the playlist?", a: "Afrobeats in the morning, lo-fi when the deadline is close, silence when it's very close.", tag: "Vibes" },
-    { q: "What makes you say no to a client?", a: "When we can't see how we'd make them money. We'd rather tell you than take your budget.", tag: "Honestly" }
+    { q: "Favourite food?", a: "Jollof. Obviously. Is there even any need to ask?", tag: "Asked by everyone" },
+    { q: "Favourite colour?", a: "Orange. Look around, it's kind of our whole thing.", tag: "Obviously" },
+    { q: "Why 'Clicksyde'?", a: "A brand is either on the side people click or the side they scroll past. We move you from one to the other.", tag: "The name" },
+    { q: "What do you argue about?", a: "Who the idea belonged to. It's always “your” idea until the client loves it, then it's “ours.”", tag: "Office life" },
+    { q: "What's on the playlist?", a: "Afrobeats in the morning, lo-fi when the deadline is close, silence when it's veryyyyy close.", tag: "Vibes" },
+    { q: "When do you say no to a client?", a: "When the numbers don't add up. We'd rather lose the job than waste your naira.", tag: "Honestly" }
   ],
 
   /* PLACEHOLDER: the Clicksyde origin story; swap in real years and moments */
   timeline: [
-    ["20XX", "A group chat, a laptop, and too many opinions about ads", "Clicksyde started as a few young people who were tired of watching good brands market themselves badly."],
-    ["20XX", "The first client who took a chance", "One brand said yes. We over-delivered, they told a friend, and the friend told two more."],
-    ["20XX", "From side project to studio", "A real team, real clients, and a rule we still keep: if it doesn't move the business, it doesn't ship."],
-    ["Now", "Making brands impossible to overlook", "Strategy, content, ads and experiences for businesses that want to grow, and a blog for everyone who wants to learn how."]
+    ["20XX", "A group chat, a laptop, and too many opinions about ads", "A few of us were tired of watching good brands market themselves badly. So we started a group chat and argued about it."],
+    ["20XX", "The client who took a chance on us", "One brand said yes. We over-delivered, they told a friend, and the friend brought two more."],
+    ["20XX", "From side project to full agency", "A real team, real clients, and a rule we still keep: if it doesn't move the business, it doesn't ship."],
+    ["Now", "Marketing that clicks. Still the only kind we do.", "PR, digital marketing and talent management for brands that want results, plus an Insights page for anyone curious how we think."]
   ],
 
   values: [
     ["🎯", "Results over noise", "Likes are nice. Revenue is nicer. We measure what matters to your business."],
-    ["🤝", "Partners, not vendors", "We're in your WhatsApp, not just your inbox. Your wins are our wins."],
+    ["🤝", "Partners, not vendors", "We're in your WhatsApp, not buried in your inbox. Your wins are our wins."],
     ["⚡", "Fast, then better", "We ship, learn and improve. Waiting for perfect is how campaigns die."],
-    ["💬", "Straight talk", "If something isn't working we'll say so, and tell you what we'd do instead."]
+    ["💬", "Straight talk", "If something isn't working, we'll say so, and tell you what we'd do instead."]
   ],
 
   /* PLACEHOLDER team: real names, roles, photos and one odd fact each. Managed in the admin (Team). photo = image URL or file in assets/ */

@@ -578,7 +578,7 @@
     if (reduce) t.textContent = words[0]; else type();
 
     $(".facts").innerHTML = D.facts.map((f, i) => `<button class="fact rv rv-d${i % 3}" aria-pressed="false">
-      <div class="inner"><div class="face front"><small>${esc(f.tag)}</small><span class="flip">Tap to flip ↻</span><div class="qq">${esc(f.q)}</div></div>
+      <div class="inner"><div class="face front"><small>${esc(f.tag)}</small><span class="flip">Flip for the answer ↻</span><div class="qq">${esc(f.q)}</div></div>
       <div class="face back"><small>${esc(f.q)}</small><div class="a">${esc(f.a)}</div></div></div></button>`).join("");
     $$(".fact").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true")));
 

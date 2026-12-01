@@ -338,7 +338,9 @@
       b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true");
       const n = checks.filter((c) => c.getAttribute("aria-pressed") === "true").length;
       verdict.classList.toggle("on", n > 0);
-      $(".fit-text", verdict).textContent = n === 0 ? "Tick what sounds like you." : n === 1 ? "One is enough. We should talk." : `${n} out of ${checks.length}. We should definitely talk.`;
+      const lines = ["Tick what sounds like you.", "Amber light. Worth a chat.", "Still amber, and now blinking. Let's talk.",
+        "Red. We'd stop scrolling and message us.", "Red, blinking and beeping. Message us now.", "Five out of five. That's a fire. We're bringing water."];
+      $(".fit-text", verdict).textContent = lines[Math.min(n, lines.length - 1)];
     }));
   };
 

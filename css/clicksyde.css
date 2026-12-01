@@ -236,7 +236,7 @@ section { position: relative; }
 .verb { background: #fff; border-radius: var(--radius-lg); padding: 32px; min-height: 300px; display: flex; flex-direction: column; box-shadow: var(--shadow); transition: transform .4s var(--ease); }
 .verb:hover { transform: translateY(-6px) rotate(-.6deg); }
 .verb .n { font-size: 14px; color: var(--muted); }
-.verb h3 { font-size: clamp(34px, 3.4vw, 48px); margin-top: auto; }
+.verb h3 { font-size: clamp(28px, 2.6vw, 38px); line-height: 1.05; margin-top: auto; }
 .verb p { margin: 12px 0 0; color: var(--ink-2); }
 .verb:nth-child(2) { background: var(--brand); color: #fff; }
 .verb:nth-child(2) p, .verb:nth-child(2) .n { color: rgba(255,255,255,.85); }

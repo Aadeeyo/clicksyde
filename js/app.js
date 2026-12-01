@@ -444,7 +444,7 @@
           </div>
           <h2>${esc(c.title)}</h2>${c.sub ? `<p class="sub">${esc(c.sub)}</p>` : ""}
           ${c.stats.length ? `<div class="stats">${c.stats.map((st) => `<div class="stat ${st.hot ? "hot" : ""}"><b data-count>${esc(st.n)}</b><span>${esc(st.l)}</span></div>`).join("")}</div>` : ""}
-          ${c.story.length ? `<button class="btn story-toggle" aria-expanded="false" aria-controls="story-${ci}">Read the full story <span aria-hidden="true">＋</span></button>
+          ${c.story.length ? `<button class="btn story-toggle" aria-expanded="false" aria-controls="story-${ci}">See how we did it <span aria-hidden="true">＋</span></button>
           <div class="story" id="story-${ci}"><div>${c.story.map((st) => `<div class="chunk">${st.h ? `<h4>${esc(st.h)}</h4>` : ""}<p>${esc(st.p)}</p></div>`).join("")}</div></div>` : ""}
           <a class="case-link" href="work/${esc(c.id)}">Open the full case study <span aria-hidden="true">→</span></a>
         </div>
@@ -459,7 +459,7 @@
             <div class="av">${mark()}</div>
             <div><div class="who"><b>Clicksyde</b><span class="role">Replying</span></div><p class="said">${esc(c.reply)}</p></div>
           </div>` : ""}
-          <div class="add-comment"><a href="start.html#talk">Want a comment like this? Start your project →</a></div>
+          <div class="add-comment"><a href="start.html#talk">Your comment could be here next. Start your project →</a></div>
         </div>` : ""}
       </article>`).join("");
 

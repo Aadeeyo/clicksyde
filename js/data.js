@@ -62,14 +62,14 @@ window.CS = {
   /* CHAPTER 02: the sticky-note wall. c = note colour (taken from the sticky-note reference) */
   services: [
     {
-      id: "strategy", t: "Brand Strategy", s: "Know exactly who you are and why anyone should care.", c: "#DDE3F6", rot: -2, cat: "think",
-      body: "Before a single post goes out, we pin down your positioning, your audience and the one thing you want people to remember. Everything we make after that has a reason to exist.",
+      id: "strategy", t: "Brand Strategy", s: "Decide who you are before the market does it for you.", c: "#DDE3F6", rot: -2, cat: "think",
+      body: "We work out what makes your brand different, who it's for and how it should sound. Then we write it down, so every campaign after this starts from the same place.",
       get: ["Positioning and messaging framework", "Audience and competitor research", "Brand voice guide", "90-day marketing roadmap"],
       for: ["New brands", "Rebrands", "Businesses that feel invisible"]
     },
     {
-      id: "social", t: "Social Media Management", s: "Show up every day without it feeling like a chore.", c: "#FFE600", rot: 1.5, cat: "show",
-      body: "We plan, write, design and publish your content, reply to your community and report on what's working. You get a feed people actually stop on.",
+      id: "social", t: "Social Media Management", s: "Your brand, online, every day, sounding like a person and not a press release.", c: "#FFE600", rot: 1.5, cat: "show",
+      body: "We plan, create and run your social channels, so your brand shows up consistently and sounds like a person.",
       get: ["Monthly content calendar", "Copy, design and scheduling", "Community management", "Monthly performance report"],
       for: ["Brands posting inconsistently", "Teams without an in-house social lead"]
     },
@@ -81,7 +81,7 @@ window.CS = {
     },
     {
       id: "ads", t: "Performance Ads", s: "Every naira of ad spend should be able to explain itself.", c: "#D8BDF0", rot: 2, cat: "grow",
-      body: "Paid campaigns on Meta, TikTok and Google built around a clear goal: leads, sales or sign-ups. We test, cut what doesn't work and scale what does.",
+      body: "We set up your ads, test what works, cut what doesn't and move the budget to match. Then we tell you exactly what happened.",
       get: ["Campaign setup and tracking", "Ad creative and copy testing", "Weekly optimisation", "Clear cost-per-result reporting"],
       for: ["E-commerce", "Lead generation", "App installs"]
     },
@@ -104,8 +104,8 @@ window.CS = {
       for: ["Product launches", "Festivals and events", "Community building"]
     },
     {
-      id: "pr", t: "PR & Communications", s: "Get talked about for the right reasons.", c: "#DDF3E2", rot: 2.5, cat: "grow",
-      body: "Press stories, media relations, thought leadership and the plan for when things go sideways. Your story, told by people other than you.",
+      id: "pr", t: "PR & Communications", s: "Shape what's said about you when you're not in the room.", c: "#DDF3E2", rot: 2.5, cat: "grow",
+      body: "We shape how your brand is talked about: press, partnerships and the statements that matter. When something big happens, good or bad, you already have people who know what to say.",
       get: ["Media list and pitching", "Press releases", "Founder thought leadership", "Crisis comms plan"],
       for: ["Funding announcements", "Founders building a profile", "Brand milestones"]
     },
@@ -114,17 +114,23 @@ window.CS = {
       body: "Landing pages, websites and digital experiences built to convert visitors into leads, like the one you're reading right now.",
       get: ["UX and copy", "Design and build", "Analytics and tracking", "Conversion optimisation"],
       for: ["Launches", "Lead generation", "Brands with an outdated site"]
+    },
+    {
+      id: "talent", t: "Talent Management", s: "Turning great talent into paid partnerships.", c: "#FFB38A", rot: 1.5, cat: "grow",
+      body: "We represent creators and talent, match them with the right brand partnerships, and handle the negotiations and delivery. Brands get talent that fits. Talent gets deals worth taking.",
+      get: ["Brand partnership matching", "Deal negotiation and contracts", "Campaign delivery and scheduling", "Media kit and rate card"], // DRAFT: confirm with Clicksyde
+      for: ["Creators and influencers", "Brands looking for the right talent", "Long-term ambassador deals"] // DRAFT: confirm with Clicksyde
     }
   ],
 
   /* Problem finder on The Wall: maps a problem to the notes that solve it */
   problems: [
-    { p: "Nobody knows we exist", h: "Awareness", ids: ["social", "influencer", "activations", "pr"] },
-    { p: "People see us but don't buy", h: "Conversion", ids: ["ads", "web", "strategy"] },
-    { p: "Our brand feels generic", h: "Identity", ids: ["strategy", "content"] },
-    { p: "Customers aren't coming back", h: "Retention", ids: ["feedback", "social"] },
-    { p: "We're launching something new", h: "Launch", ids: ["strategy", "content", "influencer", "activations"] },
-    { p: "Our content looks cheap", h: "Quality", ids: ["content", "social"] }
+    { p: "Nobody knows we exist", h: "Visibility", ids: ["social", "influencer", "activations", "pr"] },
+    { p: "People see us but don't buy", h: "Sales", ids: ["ads", "web", "strategy"] },
+    { p: "Our brand feels generic", h: "Brand", ids: ["strategy", "content"] },
+    { p: "Customers aren't coming back", h: "Loyalty", ids: ["feedback", "social"] },
+    { p: "We're launching something new", h: "Launches", ids: ["strategy", "content", "influencer", "activations"] },
+    { p: "Our content looks cheap", h: "Content", ids: ["content", "social"] }
   ],
 
   /* CHAPTER 03: case studies. Each has its own client comment thread underneath. */

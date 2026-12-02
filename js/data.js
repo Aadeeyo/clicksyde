@@ -152,38 +152,6 @@ window.CS = {
         { who: "Clicksyde", role: "Replying", reply: true, likes: 12, brand: true,
           said: "We see every project as more than just marketing. It's a partnership founded on trust, shaped by creativity, and powered by ambition. Thank you for trusting us with it." }
       ]
-    },
-    {
-      id: "case-two", client: "PLACEHOLDER Fintech", initials: "F", color: "#2B2B2B",
-      tags: ["Performance Ads", "Content"], cat: "ads",
-      title: "PLACEHOLDER Fintech", sub: "From 'what's that app?' to 40,000 sign-ups in one quarter",
-      slides: [["#2B2B2B", "The brief", "Make money\nfeel simple"], ["#FF4306", "The creative", "20 ads.\n3 winners."], ["#11C5F0", "The result", "40k\nsign-ups"]],
-      stats: [["📈", "40k", "new sign-ups", true], ["💸", "-38%", "cost per sign-up"], ["🎬", "120", "ad variations tested"], ["⏱", "90", "days"]],
-      story: [
-        ["The challenge", "A good product nobody had heard of, and an ad budget that had to prove itself fast."],
-        ["What we did", "Short, honest videos with real users, tested in small batches. We killed the losers in days and put the budget behind the winners."],
-        ["The result", "Sign-ups grew month on month while the cost of each one dropped."]
-      ],
-      comments: [
-        { who: "PLACEHOLDER Fintech", role: "Growth Lead", pinned: true, likes: 31, color: "#2B2B2B", initials: "F",
-          said: "PLACEHOLDER testimonial: replace with the client's real words once approved." }
-      ]
-    },
-    {
-      id: "case-three", client: "PLACEHOLDER Fashion", initials: "A", color: "#B23A6F",
-      tags: ["Influencer", "Activation"], cat: "show",
-      title: "PLACEHOLDER Fashion", sub: "A pop-up that sold out in a weekend and trended for a week",
-      slides: [["#B23A6F", "The pop-up", "One weekend\nonly"], ["#FFE600", "The creators", "15 creators.\n1 story."], ["#161616", "The result", "Sold\nout"]],
-      stats: [["🛍", "100%", "stock sold", true], ["👀", "2.1M", "views"], ["🤳", "15", "creators"], ["📍", "3.4k", "visitors"]],
-      story: [
-        ["The challenge", "Launch a new collection with buzz, without a TV budget."],
-        ["What we did", "A one-weekend pop-up built for phones, with creators who brought their own audiences through the door."],
-        ["The result", "The collection sold out and the content kept working for weeks after."]
-      ],
-      comments: [
-        { who: "PLACEHOLDER Fashion", role: "Founder", pinned: true, likes: 27, color: "#B23A6F", initials: "A",
-          said: "PLACEHOLDER testimonial: replace with the client's real words once approved." }
-      ]
     }
   ],
 

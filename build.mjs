@@ -70,6 +70,7 @@ const https = (u) => (/^https:\/\/[^\s"'<>]+$/.test(u || "") ? u : "");
 
 const index = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 // generated pages don't use the hero wordmark font (Archivo), so leave it out of their font request
+const THEME = index.match(/<script>\/\* theme \*\/[^<]+<\/script>/)[0];
 const FONTS = index.match(/<link href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]+" rel="stylesheet">/)[0].replace(/family=Archivo:[^&]+&/, "");
 const CSS = index.match(/css\/clicksyde\.css\?v=\d+/)[0];
 const SCRIPTS = index.match(/<script src="js\/data\.js[\s\S]*?<script src="js\/app\.js[^"]*"><\/script>/)[0];
@@ -102,6 +103,7 @@ function page({ urlPath, title, description, image, ogType = "article", jsonld, 
   <link rel="apple-touch-icon" href="assets/logo-512.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   ${FONTS}
+  ${THEME}
   <link rel="stylesheet" href="${CSS}">
   <script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, "\\u003c")}</script>
 </head>

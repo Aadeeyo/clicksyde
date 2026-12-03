@@ -109,6 +109,8 @@
     insights: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v14c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-14c-3-.5-6 0-8 1.5zM12 6v14"/></svg>',
     about: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
     talk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 4-4"/></svg>',
+    sun: '<svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    moon: '<svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
     heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>'
   };
 
@@ -119,10 +121,32 @@
     <div class="wrap">
       <a class="brand" href="index.html" aria-label="Clicksyde home">${logo()}</a>
       ${page !== "talk" ? `<a class="btn btn-dark header-cta" href="start.html#talk"><span class="dot"></span>Let's talk</a>` : `<span class="header-cta"></span>`}
+      <button class="theme-btn" type="button">${icons.sun}${icons.moon}</button>
       <button class="menu-btn" aria-label="Open the story menu" aria-expanded="false" aria-controls="story-menu"><span></span></button>
     </div>
     <div class="progress" aria-hidden="true"></div>`;
   document.body.prepend(header);
+
+  /* ---------- Light / dark switch. The inline script in each page head has already set data-theme
+     (saved choice first, then the device setting) so there's no flash; this keeps it in step. ---------- */
+  const root = document.documentElement, themeBtn = $(".theme-btn", header);
+  const darkQ = matchMedia("(prefers-color-scheme: dark)");
+  const savedTheme = () => { try { const t = localStorage.getItem("cs-theme"); return t === "light" || t === "dark" ? t : ""; } catch (_) { return ""; } };
+  const applyTheme = (t) => {
+    root.dataset.theme = t;
+    themeBtn.setAttribute("aria-pressed", t === "dark");
+    themeBtn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
+    themeBtn.title = t === "dark" ? "Light mode" : "Dark mode";
+  };
+  applyTheme(root.dataset.theme === "dark" ? "dark" : "light");
+  themeBtn.addEventListener("click", () => {
+    const t = root.dataset.theme === "dark" ? "light" : "dark";
+    root.classList.add("theme-anim"); setTimeout(() => root.classList.remove("theme-anim"), 450);
+    applyTheme(t);
+    try { localStorage.setItem("cs-theme", t); } catch (_) {}
+    track("theme_toggle", { theme: t });
+  });
+  darkQ.addEventListener?.("change", (e) => { if (!savedTheme() && !new URLSearchParams(location.search).get("theme")) applyTheme(e.matches ? "dark" : "light"); });
 
   /* ---------- Story menu: the table of contents of the storybook ---------- */
   const menu = document.createElement("nav");

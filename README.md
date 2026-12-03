@@ -32,6 +32,9 @@ Each page is a **chapter** that answers one question a prospective client has. E
 
 The original storybook (reel-wall hero, sticky-note wall, bottom dock), made subtly richer and kept distinct from the Bvndle / BRF sites: Manrope with Fraunces italics for emphasis, warm near-black and soft white with Clicksyde orange, soft-cornered buttons with a little depth, layered soft shadows, a dark-glass dock and a straight, calmer reel wall. The finish lives in the "SUBTLY RICH FINISH" block of `css/clicksyde.css`.
 
+### Light and dark mode
+The site follows each visitor's device setting (light or dark). The sun/moon button in the header switches it, and the choice is remembered in the browser (`cs-theme`; no consent needed, nothing is sent anywhere). A tiny script at the top of each page's `<head>` sets the theme before anything is drawn, so there's no flash. `build.mjs` copies that script into the generated pages. Colours live in `css/clicksyde.css` under "DARK THEME". The sticky notes, orange buttons and photos keep their colours. To preview a mode, add `?theme=dark` or `?theme=light` to any page address. The admin panel stays light. The switch also sends a `theme_toggle` event to Tag Manager (only after cookie consent).
+
 ## Deploying (Netlify)
 
 1. In Netlify: **Add new site → Import an existing project → GitHub → Aadeeyo/clicksyde**. `netlify.toml` sets everything: build command `node build.mjs`, publish folder `dist`. Then add the `clicksyde.com` domain under **Domain management**.

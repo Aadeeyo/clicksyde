@@ -2,6 +2,16 @@
    Every page sets <body data-page="home|wall|work|insights|about|talk">.
    The shell (header, story menu, dock, next-chapter link, footer) is built here so the
    chapters always link to each other in the same order. */
+/* Sign-in and invite links from Supabase can land on any page (it falls back to the Site URL).
+   They carry the sign-in in the address, so hand them on to the admin, which completes the sign-in. */
+(function () {
+  const h = location.hash + "&" + location.search.slice(1);
+  if (/(^|[#&?])(access_token|refresh_token|error_code)=|(^|[#&?])type=(invite|signup|magiclink|recovery|email_change)(&|$)|^#?&code=|&code=/.test(h)
+      && !/admin(\.html)?$/.test(location.pathname)) {
+    location.replace("/admin.html" + location.search + location.hash);
+  }
+})();
+
 (window.CSready || Promise.resolve()).then(function () {
   const D = window.CS;
   const $ = (s, r = document) => r.querySelector(s);

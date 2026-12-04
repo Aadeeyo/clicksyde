@@ -22,6 +22,13 @@
   };
 
   let api = null, mode = null, user = null, sb = null;
+  // What the sign-in link said (read now: the Supabase client clears the address once it signs in)
+  const linkInfo = (() => {
+    const p = new URLSearchParams(location.hash.slice(1)), q = new URLSearchParams(location.search);
+    const g = (k) => p.get(k) || q.get(k) || "";
+    return { type: g("type"), error: g("error_code") || g("error"), fromLink: /access_token=|[?&]code=/.test(location.hash + location.search) };
+  })();
+  if (linkInfo.error) history.replaceState(null, "", location.pathname);
 
   /* ---------- Small helpers ---------- */
   let toastTimer;
@@ -206,7 +213,7 @@
     async addAdmin(email) { const { data, error } = await sb.rpc("add_admin", { p_email: email }); if (error) throw teamErr(error); return data; },
     async removeAdmin(id) { const { error } = await sb.rpc("remove_admin", { p_user_id: id }); if (error) throw teamErr(error); },
     async cancelInvite(email) { const { error } = await sb.rpc("cancel_admin_invite", { p_email: email }); if (error) throw teamErr(error); },
-    async setPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; }
+    async setPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw, data: { password_set: true } }); if (error) throw error; }
   };
   const teamErr = (e) => (/Could not find the function|function .* does not exist|PGRST202/i.test((e && (e.message || e.code)) || "")
     ? new Error("The Admins screen isn't switched on yet. Run supabase/migrations/20261204000000_clicksyde_admin_team.sql in Supabase > SQL Editor.") : e);
@@ -265,7 +272,7 @@
         // someone an admin added under Admins gets their login created by this link; everyone else must already have one
         const inv = await sb.rpc("is_admin_invite", { p_email: email });
         const invited = !inv.error && inv.data === true;
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: invited } });
+        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + "/admin.html", shouldCreateUser: invited } });
         if (error) {
           if (/signups? not allowed|not found|otp_disabled/i.test(error.message || error.code || "")) return toast("This email isn't an admin. Ask a Clicksyde admin to add you under Admins.", true);
           throw error;
@@ -289,8 +296,42 @@
         await sb.auth.signOut();
         return loginScreen(`${user.email} isn't an admin yet. Ask a Clicksyde admin to add this email under Admins, then sign in again.`);
       }
-      api = liveApi; shell();
+      api = liveApi;
+      const meta = user.user_metadata || {};
+      const mustSet = linkInfo.type === "recovery";
+      const askSet = mustSet || (linkInfo.fromLink && !meta.password_set && !ss.get("cs-pw-skip"));
+      if (askSet) return passwordScreen(mustSet);
+      shell();
     } catch (err) { fail(err); loginScreen(); }
+  }
+
+  /* ---------- First visit from a link: create a password ---------- */
+  function passwordScreen(must) {
+    app.innerHTML = `<div class="login">
+      <div class="login-card">
+        <div class="adm-brand">${window.CSmarkAdmin()}<span>Clicksyde <b>admin</b></span></div>
+        <h1>${must ? "Set a new password" : "Create your password"}</h1>
+        <p class="muted">You're signed in as <b>${esc(user.email)}</b>. ${must ? "Choose a new password for next time." : "Set a password so next time you can sign in without waiting for an email."}</p>
+        <form class="login-form" data-pwf>
+          <label>Password <span class="muted">(at least 10 characters)</span><input type="password" name="pw" autocomplete="new-password" minlength="10" required></label>
+          <label>Type it again<input type="password" name="pw2" autocomplete="new-password" minlength="10" required></label>
+          <button class="btn btn-dark" type="submit">Save password and continue</button>
+          ${must ? "" : `<button class="linkish" type="button" data-skip>Skip for now</button>`}
+        </form>
+      </div></div>`;
+    const f = $("[data-pwf]");
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (f.pw.value.length < 10) return toast("Use at least 10 characters.", true);
+      if (f.pw.value !== f.pw2.value) return toast("The two passwords don't match.", true);
+      try {
+        await api.setPassword(f.pw.value);
+        toast("Password saved. Welcome in.");
+        linkInfo.type = ""; shell();
+      } catch (err) { fail(err); }
+    };
+    const skip = $("[data-skip]");
+    if (skip) skip.onclick = () => { ss.set("cs-pw-skip", "1"); shell(); };
   }
 
   /* ---------- Shell ---------- */
@@ -1384,7 +1425,8 @@
   window.CSmarkAdmin = () => window.CSlogo.mark();
 
   const signedInBefore = () => { try { return Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k)); } catch (_) { return false; } };
-  if (ss.get("cs-admin-mode") === "demo") start("demo");
+  if (linkInfo.error) loginScreen("That sign-in link has expired or was already used. Type your email below and request a new one (only the newest link works).");
+  else if (ss.get("cs-admin-mode") === "demo") start("demo");
   else if (liveReady && (signedInBefore() || /access_token|code=/.test(location.hash + location.search))) start("live");
   else loginScreen();
 })();

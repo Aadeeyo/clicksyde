@@ -126,7 +126,29 @@
       if (!/^(image\/(png|jpeg|webp|gif)|video\/(mp4|webm))$/.test(file.type)) throw new Error("Use a JPG, PNG, WebP or GIF image, or an MP4 or WebM video.");
       if (file.size > 50 * 1024 * 1024) throw new Error("Files must be under 50 MB.");
       return window.CSmedia.put(file);
-    }
+    },
+    // Admins screen: a pretend team for this page view only (nothing is saved in the demo)
+    _team: null,
+    team0() { return this._team || (this._team = [
+      { kind: "admin", user_id: "demo-me", email: "you@clicksyde.com", created_at: "2026-11-25T09:00:00Z", is_me: true },
+      { kind: "admin", user_id: "demo-2", email: "ada@clicksyde.com", created_at: "2026-11-28T09:00:00Z", is_me: false },
+      { kind: "invite", user_id: null, email: "tunde@clicksyde.com", created_at: "2026-12-02T09:00:00Z", is_me: false }]); },
+    async team() { return this.team0().slice(); },
+    async addAdmin(email) {
+      const e = email.trim().toLowerCase(), t = this.team0();
+      if (t.some((x) => x.email === e)) return t.find((x) => x.email === e).kind === "admin" ? "added" : "invited";
+      const known = /^ada@|^you@/.test(e);
+      t.push({ kind: known ? "admin" : "invite", user_id: known ? "demo-" + Date.now() : null, email: e, created_at: nowIso(), is_me: false });
+      return known ? "added" : "invited";
+    },
+    async removeAdmin(id) {
+      const t = this.team0(), a = t.find((x) => x.user_id === id);
+      if (a && a.is_me) throw new Error("You can't remove yourself. Ask another admin to do it.");
+      if (t.filter((x) => x.kind === "admin").length <= 1) throw new Error("There has to be at least one admin.");
+      this._team = t.filter((x) => x.user_id !== id);
+    },
+    async cancelInvite(email) { this._team = this.team0().filter((x) => !(x.kind === "invite" && x.email === email)); },
+    async setPassword() { throw new Error("Passwords can't be changed in the demo."); }
   };
 
   const liveApi = {
@@ -178,8 +200,16 @@
       const { error } = await sb.storage.from("media").upload(name, file, { contentType: file.type });
       if (error) throw (/mime|size|exceed/i.test(error.message) ? new Error("The media bucket doesn't accept this file yet. Run supabase/migrations/20261127000000_clicksyde_media.sql on the Clicksyde project.") : error);
       return sb.storage.from("media").getPublicUrl(name).data.publicUrl;
-    }
+    },
+    // Admins screen (supabase/migrations/20261204000000_clicksyde_admin_team.sql)
+    async team() { const { data, error } = await sb.rpc("admin_team"); if (error) throw teamErr(error); return data || []; },
+    async addAdmin(email) { const { data, error } = await sb.rpc("add_admin", { p_email: email }); if (error) throw teamErr(error); return data; },
+    async removeAdmin(id) { const { error } = await sb.rpc("remove_admin", { p_user_id: id }); if (error) throw teamErr(error); },
+    async cancelInvite(email) { const { error } = await sb.rpc("cancel_admin_invite", { p_email: email }); if (error) throw teamErr(error); },
+    async setPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; }
   };
+  const teamErr = (e) => (/Could not find the function|function .* does not exist|PGRST202/i.test((e && (e.message || e.code)) || "")
+    ? new Error("The Admins screen isn't switched on yet. Run supabase/migrations/20261204000000_clicksyde_admin_team.sql in Supabase > SQL Editor.") : e);
 
   /* ---------- Sign-in ---------- */
   const loadSupabase = () => new Promise((ok, no) => {
@@ -232,8 +262,14 @@
       if (!/^\S+@\S+\.\S+$/.test(email)) return toast("Type your email first.", true);
       try {
         await client();
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: false } });
-        if (error) throw error;
+        // someone an admin added under Admins gets their login created by this link; everyone else must already have one
+        const inv = await sb.rpc("is_admin_invite", { p_email: email });
+        const invited = !inv.error && inv.data === true;
+        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: invited } });
+        if (error) {
+          if (/signups? not allowed|not found|otp_disabled/i.test(error.message || error.code || "")) return toast("This email isn't an admin. Ask a Clicksyde admin to add you under Admins.", true);
+          throw error;
+        }
         toast("Check your inbox for the sign-in link.");
       } catch (err) { fail(err); }
     };
@@ -251,7 +287,7 @@
       if (error) throw error;
       if (!ok) {
         await sb.auth.signOut();
-        return loginScreen(`You're signed in as ${user.email}, but that account isn't an admin yet. Ask a Clicksyde admin to add this user id to the admins table in Supabase: ${user.id}`);
+        return loginScreen(`${user.email} isn't an admin yet. Ask a Clicksyde admin to add this email under Admins, then sign in again.`);
       }
       api = liveApi; shell();
     } catch (err) { fail(err); loginScreen(); }
@@ -273,6 +309,7 @@
     ["contact", "Contact & social", "M21 3 3 10.5l7 2.5 2.5 7zM10 13l4-4"],
     ["form", "Contact form", "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"],
     ["seo", "SEO", "M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM15.5 15.5 20 20"],
+    ["admins", "Admins", "M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6zM9 12l2 2 4-4"],
     ["layout", "Layout & brand", "M4 4h16v5H4zM4 12h7v8H4zM14 12h6v8h-6z"]
   ];
   const icon = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -327,6 +364,7 @@
       else if (sec === "layout") await layout();
       else if (sec === "seo") await seoScreen();
       else if (sec === "form") await formScreen();
+      else if (sec === "admins") await adminsScreen();
       else await overview();
     } catch (err) { v.innerHTML = head("Something went wrong") + `<p class="note">${esc(friendly(err))}</p>`; console.error(err); }
     window.scrollTo(0, 0);
@@ -1221,6 +1259,69 @@
         next[k] = u || "#";
       }
       try { await api.saveSite(Object.assign(site, { contact: Object.assign(c, next) })); toast("Contact details saved."); } catch (err) { fail(err); }
+    };
+  }
+
+  /* ---------- Admins: who can sign in to this panel ---------- */
+  async function adminsScreen() {
+    const team = await api.team();
+    const admins = team.filter((x) => x.kind === "admin"), invites = team.filter((x) => x.kind === "invite");
+    const adminUrl = location.origin + location.pathname;
+    const day = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+    view().innerHTML = head("Admins", "Everyone here can sign in to this panel and change the whole site. Add teammates by email; remove anyone who no longer needs access.") + `
+      <form class="panel form-grid" data-add>
+        <h3 class="span" style="margin:0">Add an admin</h3>
+        <label class="span">Their email<input type="email" name="email" required autocomplete="off" placeholder="name@clicksyde.com"></label>
+        <div class="row-end span"><button class="btn btn-brand">Add admin</button></div>
+        <div class="span" data-result hidden></div>
+      </form>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>Admin</th><th>Added</th><th></th></tr></thead><tbody>
+        ${admins.map((a) => `<tr><td><b>${esc(a.email)}</b>${a.is_me ? ' <span class="pill">You</span>' : ""}</td><td class="muted">${day(a.created_at)}</td>
+          <td class="r">${a.is_me ? "" : `<button class="btn btn-light danger" data-remove="${esc(a.user_id)}" data-email="${esc(a.email)}">Remove</button>`}</td></tr>`).join("")}
+        ${invites.map((i) => `<tr><td><b>${esc(i.email)}</b> <span class="pill">Invited</span><div class="small muted">Waiting for their first sign-in</div></td><td class="muted">${day(i.created_at)}</td>
+          <td class="r"><button class="btn btn-light" data-cancel="${esc(i.email)}">Cancel invite</button></td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="panel callout"><p><b>How a new admin gets in.</b> If they already have a login, they're an admin straight away. If not, they open <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. After that they can set a password below.</p></div>
+      <form class="panel form-grid" data-pw>
+        <h3 class="span" style="margin:0">Your password</h3>
+        <p class="span small muted" style="margin:0">Set or change the password for ${esc(user.email || "your account")}. At least 10 characters.</p>
+        <label>New password<input type="password" name="pw" autocomplete="new-password" minlength="10" required></label>
+        <label>Type it again<input type="password" name="pw2" autocomplete="new-password" minlength="10" required></label>
+        <div class="row-end span"><button class="btn btn-dark">Save password</button></div>
+      </form>`;
+
+    const add = $("[data-add]"), out = $("[data-result]", add);
+    add.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = add.email.value.trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("That doesn't look like an email address.", true);
+      try {
+        const r = await api.addAdmin(email);
+        await adminsScreen();
+        const box = $("[data-result]"); box.hidden = false;
+        box.className = "span note";
+        box.innerHTML = r === "added"
+          ? `<b>${esc(email)}</b> is now an admin. They can sign in at <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>.`
+          : `Invite saved. Ask <b>${esc(email)}</b> to open <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. <button class="linkish" type="button" data-copy>Copy the link</button>`;
+        const cp = $("[data-copy]", box);
+        if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(adminUrl); toast("Link copied."); } catch (_) { toast(adminUrl); } };
+        toast(r === "added" ? "Admin added." : "Invite saved.");
+      } catch (err) { fail(err); }
+    };
+    $$("[data-remove]").forEach((b) => b.onclick = async () => {
+      if (!confirm(`Remove ${b.dataset.email} as an admin? They won't be able to sign in to this panel any more.`)) return;
+      try { await api.removeAdmin(b.dataset.remove); toast("Admin removed."); await adminsScreen(); } catch (err) { fail(err); }
+    });
+    $$("[data-cancel]").forEach((b) => b.onclick = async () => {
+      if (!confirm(`Cancel the invite for ${b.dataset.cancel}?`)) return;
+      try { await api.cancelInvite(b.dataset.cancel); toast("Invite cancelled."); await adminsScreen(); } catch (err) { fail(err); }
+    });
+    const pw = $("[data-pw]");
+    pw.onsubmit = async (e) => {
+      e.preventDefault();
+      if (pw.pw.value.length < 10) return toast("Use at least 10 characters.", true);
+      if (pw.pw.value !== pw.pw2.value) return toast("The two passwords don't match.", true);
+      try { await api.setPassword(pw.pw.value); pw.reset(); toast("Password saved."); } catch (err) { fail(err); }
     };
   }
 

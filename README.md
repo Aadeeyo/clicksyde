@@ -68,7 +68,18 @@ The site follows each visitor's device setting (light or dark). The sun/moon but
 
 **Working with it.** Merge or push changes to `staging` and check them at the staging address. When they look right, merge `staging` into `main` to go live. Content edited in the staging admin stays in staging. Redo real content changes in the live admin, or move them with SQL.
 
-**Adding an admin (live or staging).** Create the user under Supabase → Authentication → Users, then run `supabase/admin/add_admin.sql` with their email in that project's SQL Editor.
+## Admins
+
+Admins manage each other from **Admins** in the admin panel. Switch the screen on once per Supabase project (live, and staging if used) by running `supabase/migrations/20261204000000_clicksyde_admin_team.sql` in the SQL Editor. Staging's `setup.sql` already includes it.
+
+- **Add:** type an email.
+  - If that person already has a login, they're an admin at once.
+  - If not, the email is saved as an invite. They open `/admin.html`, type their email and tap "No password? Email me a sign-in link". Their login is created, and a database trigger makes them an admin. Only invited emails can create a login this way.
+- **Remove:** any admin can remove another, but not themselves, and never the last one. Pending invites can be cancelled.
+- **Passwords:** "Your password" on the same screen sets or changes the signed-in admin's password.
+- **How it's secured:** all of this runs through database functions that check `is_admin()`, so no secret keys are in the browser.
+- **Email limit:** Supabase's built-in email sends only a few sign-in emails per hour. If the team needs more, add your own SMTP under Supabase → Authentication → Emails.
+- **Fallback without the screen:** `supabase/admin/add_admin.sql`.
 
 ## SEO
 

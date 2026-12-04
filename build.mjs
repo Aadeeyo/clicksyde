@@ -19,6 +19,32 @@ const sandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/data.js"), "utf8"), sandbox);
 const D = sandbox.window.CS;
 
+/* ---------- environment: production (clicksyde.com) or staging ----------
+   Netlify sets CONTEXT: "production" for main, "branch-deploy" for the staging branch, "deploy-preview" for
+   pull requests. Anything that isn't production is staging: it must use the staging Supabase project
+   (CS_SUPABASE_URL + CS_SUPABASE_KEY, set in Netlify for branch deploys and deploy previews only), is hidden
+   from search engines, runs no analytics and shows a "Staging" badge. Local builds (no CONTEXT) act like production. */
+const CONTEXT = process.env.CONTEXT || "";
+const STAGING = !!CONTEXT && CONTEXT !== "production";
+const PROD_SB = { ...(D.supabase || {}) };
+if (STAGING) {
+  const url = (process.env.CS_SUPABASE_URL || "").trim(), key = (process.env.CS_SUPABASE_KEY || "").trim();
+  if (!url || !key) {
+    console.error(`Staging build (${CONTEXT}) stopped: set CS_SUPABASE_URL and CS_SUPABASE_KEY in Netlify for branch deploys and deploy previews, so staging never writes to the live database.`);
+    process.exit(1);
+  }
+  if (url.replace(/\/$/, "") === (PROD_SB.url || "").replace(/\/$/, "")) {
+    console.error("Staging build stopped: CS_SUPABASE_URL is the live Supabase project. Use the staging project's URL.");
+    process.exit(1);
+  }
+  const jwtRole = () => { try { return JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString()).role; } catch (e) { return ""; } };
+  if (/^sb_secret_/.test(key) || (key.startsWith("eyJ") && jwtRole() === "service_role")) {
+    console.error("Staging build stopped: CS_SUPABASE_KEY looks like a secret key. Use the staging project's publishable key (sb_publishable_...).");
+    process.exit(1);
+  }
+  D.supabase = { url, key };
+}
+
 async function fetchLive() {
   const sb = D.supabase || {};
   if (!sb.url || !sb.key || process.env.SKIP_SUPABASE) return {};
@@ -244,4 +270,26 @@ ${urls.map(([u, f, pr, mod]) => `  <url><loc>${SITE}${u}</loc><lastmod>${mod || 
 </urlset>
 `);
 
-console.log(`Built dist/ from ${live.site || live.posts ? "Supabase + data.js" : "data.js (Supabase not reachable)"}: ${C.posts.length} articles, ${C.cases.length} case studies, ${C.services.length} services, ${urls.length} URLs in the sitemap.`);
+if (STAGING) {
+  // point the pages and the admin at the staging database, and mark the site as staging
+  const f = path.join(OUT, "js/data.js");
+  let js = fs.readFileSync(f, "utf8");
+  const swap = (a, b) => { if (!a || !js.includes(a)) throw new Error("Staging build: couldn't find the live Supabase setting in js/data.js to replace."); js = js.split(a).join(b); };
+  swap(PROD_SB.url, D.supabase.url);
+  swap(PROD_SB.key, D.supabase.key);
+  js = `window.CS_ENV = "staging";
+document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "STAGING";
+  b.title = "Staging: not the live site";
+  b.setAttribute("role", "note");
+  b.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:1000;background:#6D28D9;color:#fff;font:700 10px/1 system-ui,sans-serif;letter-spacing:.12em;white-space:nowrap;padding:4px 10px 5px;border-radius:0 0 8px 8px;pointer-events:none";
+  document.body.appendChild(b);
+});
+` + js;
+  fs.writeFileSync(f, js);
+  write("robots.txt", "User-agent: *\nDisallow: /\n");
+  write("_headers", "/*\n  X-Robots-Tag: noindex, nofollow\n");
+}
+
+console.log(`${STAGING ? `[staging: ${CONTEXT}] ` : ""}Built dist/ from ${live.site || live.posts ? "Supabase + data.js" : "data.js (Supabase not reachable)"}: ${C.posts.length} articles, ${C.cases.length} case studies, ${C.services.length} services, ${urls.length} URLs in the sitemap.`);

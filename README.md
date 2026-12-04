@@ -45,6 +45,31 @@ The site follows each visitor's device setting (light or dark). The sun/moon but
    Everything else on the site picks up admin changes instantly; the generated pages follow about a minute later.
 4. `netlify.toml` also redirects the current clicksyde.com pages (`/about/`, `/services/`, `/projects/`, `/contact/`) to their new homes, so their search rankings carry over, and sets security headers.
 
+## Staging
+
+`main` is the live site (clicksyde.com). The `staging` branch is a safe copy for trying changes first. It uses its own Supabase project, so test edits, test leads and uploads never touch the live site.
+
+- **Where it runs.** Netlify deploys the `staging` branch to `staging--<site-name>.netlify.app`. Pull requests get deploy previews that behave the same way.
+- **How it differs from live.**
+  - `build.mjs` sees Netlify's `CONTEXT` (anything other than `production`) and points the pages and admin at the staging database.
+  - Every page shows a purple STAGING badge.
+  - Analytics never loads.
+  - Search engines are told not to index it (`robots.txt` and an `X-Robots-Tag` header).
+- **Safety check.** The build stops if the staging database settings are missing, point at the live project, or use a secret key. A mistake can't send staging writes to the live database.
+
+**One-time setup**
+1. **Supabase:** create a new project (e.g. `clicksyde-staging`). In SQL Editor, run `supabase/staging/setup.sql`. Then add yourself as an admin: Authentication → Users → Add user, then run `supabase/admin/add_admin.sql` with your email.
+2. **Supabase, Authentication → URL Configuration:** set Site URL to the staging address and add it to Redirect URLs, so sign-in links return to staging.
+3. **Netlify, Site configuration → Environment variables:** add `CS_SUPABASE_URL` (the staging project URL) and `CS_SUPABASE_KEY` (its publishable key, `sb_publishable_…`). Scope both to **Branch deploys** and **Deploy previews** only, never Production.
+4. **Netlify, Build & deploy → Branches and deploy contexts → Branch deploys:** add `staging`.
+5. **Optional, rebuild staging when its admin saves:**
+   - Netlify → Build hooks → add a hook on branch `staging`.
+   - Staging Supabase → Database → Webhooks: two hooks on `site_content` and `posts`, the same as live, with the staging hook's URL.
+
+**Working with it.** Merge or push changes to `staging` and check them at the staging address. When they look right, merge `staging` into `main` to go live. Content edited in the staging admin stays in staging. Redo real content changes in the live admin, or move them with SQL.
+
+**Adding an admin (live or staging).** Create the user under Supabase → Authentication → Users, then run `supabase/admin/add_admin.sql` with their email in that project's SQL Editor.
+
 ## SEO
 
 In place: keyword-led titles and descriptions per page (editable in admin > SEO), canonical URLs, Open Graph / X share tags with `assets/share.jpg` (1200x630), Organization + ProfessionalService + WebSite structured data on the home page, `robots.txt`, `sitemap.xml`, a branded `404.html`, alt text on content images, and `noindex` on demo, edit and preview links. URLs assume the site runs at `https://clicksyde.com/` with `.html` addresses: if the host serves clean URLs (`/services`), update the canonical tags and `sitemap.xml` to match, and update `<lastmod>` when pages change.

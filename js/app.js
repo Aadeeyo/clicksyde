@@ -31,7 +31,7 @@
   window.CStrack = track;
   const gaId = D.analytics && /^(G|GTM)-[A-Z0-9]{4,14}$/.test(D.analytics.ga4 || "") ? D.analytics.ga4 : "";
   const qs0 = new URLSearchParams(location.search);
-  const analyticsOn = gaId && !D.demo && !qs0.has("edit") && page !== "admin";
+  const analyticsOn = gaId && !D.demo && !qs0.has("edit") && page !== "admin" && window.CS_ENV !== "staging";
   const loadGA = () => {
     if (tagMode || !analyticsOn) return;
     window.dataLayer = window.dataLayer || [];

@@ -139,15 +139,16 @@
     team0() { return this._team || (this._team = [
       { kind: "admin", user_id: "demo-me", email: "you@clicksyde.com", created_at: "2026-11-25T09:00:00Z", is_me: true },
       { kind: "admin", user_id: "demo-2", email: "ada@clicksyde.com", created_at: "2026-11-28T09:00:00Z", is_me: false },
-      { kind: "invite", user_id: null, email: "tunde@clicksyde.com", created_at: "2026-12-02T09:00:00Z", is_me: false }]); },
+      { kind: "admin", user_id: "demo-3", email: "tunde@clicksyde.com", created_at: "2026-12-02T09:00:00Z", is_me: false, pending: true }]); },
     async team() { return this.team0().slice(); },
     async addAdmin(email) {
       const e = email.trim().toLowerCase(), t = this.team0();
-      if (t.some((x) => x.email === e)) return t.find((x) => x.email === e).kind === "admin" ? "added" : "invited";
+      if (t.some((x) => x.email === e)) return { result: "added" };
       const known = /^ada@|^you@/.test(e);
-      t.push({ kind: known ? "admin" : "invite", user_id: known ? "demo-" + Date.now() : null, email: e, created_at: nowIso(), is_me: false });
-      return known ? "added" : "invited";
+      t.push({ kind: "admin", user_id: "demo-" + Date.now(), email: e, created_at: nowIso(), is_me: false, pending: !known });
+      return { result: known ? "added" : "emailed" };
     },
+    async resendInvite() { return { result: "emailed" }; },
     async removeAdmin(id) {
       const t = this.team0(), a = t.find((x) => x.user_id === id);
       if (a && a.is_me) throw new Error("You can't remove yourself. Ask another admin to do it.");
@@ -210,7 +211,29 @@
     },
     // Admins screen (supabase/migrations/20261204000000_clicksyde_admin_team.sql)
     async team() { const { data, error } = await sb.rpc("admin_team"); if (error) throw teamErr(error); return data || []; },
-    async addAdmin(email) { const { data, error } = await sb.rpc("add_admin", { p_email: email }); if (error) throw teamErr(error); return data; },
+    // Adding an admin goes through the admin-invite Edge Function, which also emails the Clicksyde invite
+    // (supabase/functions/admin-invite). Returns null when that function isn't deployed or can't be reached.
+    async invite(email, resend) {
+      const { data, error } = await sb.functions.invoke("admin-invite", { body: { email, resend: !!resend } });
+      if (!error) return data || {};
+      const res = error.context;
+      if (res && typeof res.json === "function" && res.status !== 404) {
+        let j = {}; try { j = await res.json(); } catch (_) {}
+        throw new Error(j.error || j.msg || j.message || "The invite couldn't be sent. Try again in a minute.");
+      }
+      return null;
+    },
+    async addAdmin(email) {
+      const r = await this.invite(email, false);
+      if (r) return r;
+      const { data, error } = await sb.rpc("add_admin", { p_email: email }); if (error) throw teamErr(error);
+      return { result: data, noEmail: true };
+    },
+    async resendInvite(email) {
+      const r = await this.invite(email, true);
+      if (!r) throw new Error("Invites can't be emailed yet: the admin-invite Edge Function isn't deployed (README > Admins).");
+      return r;
+    },
     async removeAdmin(id) { const { error } = await sb.rpc("remove_admin", { p_user_id: id }); if (error) throw teamErr(error); },
     async cancelInvite(email) { const { error } = await sb.rpc("cancel_admin_invite", { p_email: email }); if (error) throw teamErr(error); },
     async setPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw, data: { password_set: true } }); if (error) throw error; }
@@ -1316,13 +1339,13 @@
         <div class="row-end span"><button class="btn btn-brand">Add admin</button></div>
         <div class="span" data-result hidden></div>
       </form>
-      <div class="table-wrap"><table class="tbl"><thead><tr><th>Admin</th><th>Added</th><th></th></tr></thead><tbody>
-        ${admins.map((a) => `<tr><td><b>${esc(a.email)}</b>${a.is_me ? ' <span class="pill">You</span>' : ""}</td><td class="muted">${day(a.created_at)}</td>
-          <td class="r">${a.is_me ? "" : `<button class="btn btn-light danger" data-remove="${esc(a.user_id)}" data-email="${esc(a.email)}">Remove</button>`}</td></tr>`).join("")}
-        ${invites.map((i) => `<tr><td><b>${esc(i.email)}</b> <span class="pill">Invited</span><div class="small muted">Waiting for their first sign-in</div></td><td class="muted">${day(i.created_at)}</td>
-          <td class="r"><button class="btn btn-light" data-cancel="${esc(i.email)}">Cancel invite</button></td></tr>`).join("")}
+      <div class="table-wrap"><table class="tbl team"><thead><tr><th>Admin</th><th>Added</th><th></th></tr></thead><tbody>
+        ${admins.map((a) => `<tr><td><b>${esc(a.email)}</b>${a.is_me ? ' <span class="pill">You</span>' : a.pending === true ? ' <span class="pill">Invited</span><div class="small muted">Hasn\'t signed in yet</div>' : ""}</td><td class="muted">${day(a.created_at)}</td>
+          <td class="r">${a.is_me ? "" : `${a.pending === true ? `<button class="btn btn-light" data-resend="${esc(a.email)}">Resend invite</button> ` : ""}<button class="btn btn-light danger" data-remove="${esc(a.user_id)}" data-email="${esc(a.email)}">Remove</button>`}</td></tr>`).join("")}
+        ${invites.map((i) => `<tr><td><b>${esc(i.email)}</b> <span class="pill">Invited</span><div class="small muted">No invite email sent yet</div></td><td class="muted">${day(i.created_at)}</td>
+          <td class="r"><button class="btn btn-light" data-resend="${esc(i.email)}">Send invite</button> <button class="btn btn-light" data-cancel="${esc(i.email)}">Cancel</button></td></tr>`).join("")}
       </tbody></table></div>
-      <div class="panel callout"><p><b>How a new admin gets in.</b> If they already have a login, they're an admin straight away. If not, they open <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. After that they can set a password below.</p></div>
+      <div class="panel callout"><p><b>How a new admin gets in.</b> Adding someone emails them a Clicksyde invite. The link opens this admin and asks them to create a password. If they already have a login, they're an admin straight away. If the email doesn't arrive (check spam), use <b>Resend invite</b>, or ask them to open <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>, type their email and tap <b>No password? Email me a sign-in link</b>.</p></div>
       <form class="panel form-grid" data-pw>
         <h3 class="span" style="margin:0">Your password</h3>
         <p class="span small muted" style="margin:0">Set or change the password for ${esc(user.email || "your account")}. At least 10 characters.</p>
@@ -1337,21 +1360,34 @@
       const email = add.email.value.trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast("That doesn't look like an email address.", true);
       try {
-        const r = await api.addAdmin(email);
+        const r = await api.addAdmin(email) || {};
         await adminsScreen();
         const box = $("[data-result]"); box.hidden = false;
         box.className = "span note";
-        box.innerHTML = r === "added"
-          ? `<b>${esc(email)}</b> is now an admin. They can sign in at <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>.`
-          : `Invite saved. Ask <b>${esc(email)}</b> to open <a href="${esc(adminUrl)}">${esc(adminUrl.replace(/^https?:\/\//, ""))}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. <button class="linkish" type="button" data-copy>Copy the link</button>`;
+        const short = esc(adminUrl.replace(/^https?:\/\//, ""));
+        const manual = `Ask <b>${esc(email)}</b> to open <a href="${esc(adminUrl)}">${short}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. <button class="linkish" type="button" data-copy>Copy the link</button>`;
+        box.innerHTML = r.result === "emailed"
+          ? `Invite emailed to <b>${esc(email)}</b>. The link opens this admin and asks them to create a password. Nothing in their inbox? Ask them to check spam, then use <b>Resend invite</b>.`
+          : r.result === "added"
+            ? `<b>${esc(email)}</b> is now an admin. They can sign in at <a href="${esc(adminUrl)}">${short}</a>.${r.warning ? " " + esc(r.warning) : ""}`
+            : `Invite saved. ${r.warning ? esc(r.warning) : r.noEmail ? "No email was sent (the invite email isn't set up yet)." : "No email was sent."} ${manual}`;
         const cp = $("[data-copy]", box);
         if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(adminUrl); toast("Link copied."); } catch (_) { toast(adminUrl); } };
-        toast(r === "added" ? "Admin added." : "Invite saved.");
+        toast(r.result === "emailed" ? "Invite emailed." : r.result === "added" ? "Admin added." : "Invite saved.", r.result !== "emailed" && r.result !== "added");
       } catch (err) { fail(err); }
     };
     $$("[data-remove]").forEach((b) => b.onclick = async () => {
       if (!confirm(`Remove ${b.dataset.email} as an admin? They won't be able to sign in to this panel any more.`)) return;
       try { await api.removeAdmin(b.dataset.remove); toast("Admin removed."); await adminsScreen(); } catch (err) { fail(err); }
+    });
+    $$("[data-resend]").forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const r = await api.resendInvite(b.dataset.resend) || {};
+        if (r.result === "emailed") toast(`Invite emailed to ${b.dataset.resend}.`);
+        else toast(r.warning || "The invite email couldn't be sent.", true);
+        await adminsScreen();
+      } catch (err) { b.disabled = false; fail(err); }
     });
     $$("[data-cancel]").forEach((b) => b.onclick = async () => {
       if (!confirm(`Cancel the invite for ${b.dataset.cancel}?`)) return;

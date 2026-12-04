@@ -70,15 +70,31 @@ The site follows each visitor's device setting (light or dark). The sun/moon but
 
 ## Admins
 
-Admins manage each other from **Admins** in the admin panel. Switch the screen on once per Supabase project (live, and staging if used) by running `supabase/migrations/20261204000000_clicksyde_admin_team.sql` in the SQL Editor. Staging's `setup.sql` already includes it.
+Admins manage each other from **Admins** in the admin panel. Set it up once per Supabase project (live, and staging if used):
 
-- **Add:** type an email.
+1. **SQL:** in the SQL Editor, run `supabase/migrations/20261204000000_clicksyde_admin_team.sql`, then `supabase/migrations/20261205000000_clicksyde_admin_invite_status.sql`. Staging's `setup.sql` already includes both.
+2. **Invite emails:** Supabase → Edge Functions → Deploy a new function → Via editor. Name it `admin-invite`, paste `supabase/functions/admin-invite/index.ts`, and deploy. Nothing else to set: Supabase gives the function its own keys, and the service key never leaves Supabase.
+3. **Branded emails:** Supabase → Authentication → Emails → Templates. Paste each file from `supabase/email/` into its template and set the subject (it's in the comment at the top of each file):
+
+| Template | File | Subject |
+|---|---|---|
+| Invite user | `invite.html` | You're invited to the Clicksyde admin |
+| Magic link | `magic-link.html` | Your Clicksyde admin sign-in link |
+| Confirm signup | `confirm-signup.html` | Confirm your Clicksyde admin login |
+| Reset password | `reset-password.html` | Reset your Clicksyde admin password |
+
+4. **URL Configuration:** Site URL `https://clicksyde.com/admin.html`. Redirect URLs `https://clicksyde.com/**`, `https://www.clicksyde.com/**` and `https://clicksyde.netlify.app/**` (plus the staging address on the staging project).
+
+How it works:
+
+- **Add:** type an email and tap Add admin.
   - If that person already has a login, they're an admin at once.
-  - If not, the email is saved as an invite. They open `/admin.html`, type their email and tap "No password? Email me a sign-in link". Their login is created, and a database trigger makes them an admin. Only invited emails can create a login this way.
+  - If not, they're emailed the Clicksyde invite. The link opens `/admin.html` and asks them to create a password. They show as "Invited · Hasn't signed in yet", with **Resend invite**, until they sign in.
+  - If the function isn't deployed, the email is saved as an invite instead. They open `/admin.html`, type their email and tap "No password? Email me a sign-in link". Only invited emails can create a login this way.
 - **Remove:** any admin can remove another, but not themselves, and never the last one. Pending invites can be cancelled.
 - **Passwords:** "Your password" on the same screen sets or changes the signed-in admin's password.
-- **How it's secured:** all of this runs through database functions that check `is_admin()`, so no secret keys are in the browser.
-- **Email limit:** Supabase's built-in email sends only a few sign-in emails per hour. If the team needs more, add your own SMTP under Supabase → Authentication → Emails.
+- **How it's secured:** the database functions check `is_admin()`. The `admin-invite` function checks that the caller is an admin before it sends anything. No secret keys are in the browser or on Netlify.
+- **Sender (important):** the emails come from Supabase's built-in sender, "Supabase Auth <noreply@mail.app.supabase.io>". It sends only a few emails an hour and only to members of your Supabase organisation. Invites to anyone else won't arrive until you add your own sender. To do that, create an account with an email service (Resend is simplest), verify `clicksyde.com` with the DNS records it gives you in Namecheap, then enter its SMTP details under Supabase → Authentication → Emails → SMTP Settings (sender e.g. `Clicksyde <admin@clicksyde.com>`). The templates and function don't change.
 - **Fallback without the screen:** `supabase/admin/add_admin.sql`.
 
 ## SEO

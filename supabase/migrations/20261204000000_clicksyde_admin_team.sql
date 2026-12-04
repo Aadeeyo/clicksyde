@@ -23,7 +23,8 @@ revoke all on public.admin_invites from anon, authenticated;   -- only the funct
 -- ---------------------------------------------------------------------------
 -- The admin team: current admins + pending invites (admins only)
 -- ---------------------------------------------------------------------------
-create or replace function public.admin_team()
+drop function if exists public.admin_team();   -- its columns changed in 20261205 (re-run that file after this one)
+create function public.admin_team()
 returns table (kind text, user_id uuid, email text, created_at timestamptz, is_me boolean)
 language plpgsql stable security definer set search_path = public
 as $$

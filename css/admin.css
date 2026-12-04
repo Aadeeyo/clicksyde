@@ -166,7 +166,7 @@
 .icon-btn.danger { color: #c2410c; }
 
 /* contact form */
-.form-grid { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.form-grid { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
 .form-grid .row-end { grid-column: 1 / -1; }
 
 /* layout */
@@ -241,3 +241,22 @@
 
 .form-grid .span, .form-grid label.wide { grid-column: 1 / -1; }
 .form-grid h3 { margin: 0; }
+
+/* the site's sticky-note wall also uses .note: keep admin notes plain boxes */
+.note { position: static; aspect-ratio: auto; display: block; transform: none; box-shadow: none; filter: none; transition: none; text-align: left; }
+.note::before, .note::after { content: none; }
+.note:hover { transform: none; box-shadow: none; }
+
+/* Admins table on phones: one card-like row each, buttons underneath */
+@media (max-width: 640px) {
+  .tbl.team thead { display: none; }
+  .tbl.team, .tbl.team tbody { display: block; width: 100%; }
+  .tbl.team .btn { white-space: nowrap; }
+  .tbl.team tr { display: block; border-bottom: 1px solid var(--line); }
+  .tbl.team tr:last-child { border-bottom: 0; }
+  .tbl.team td { display: block; border: 0; padding: 4px 16px; }
+  .tbl.team td:first-child { padding-top: 14px; }
+  .tbl.team td:last-child { padding-bottom: 14px; }
+  .tbl.team td.r { text-align: left; padding-top: 8px; }
+  .tbl.team td.r:empty { display: none; }
+}

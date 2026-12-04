@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Supabase > Authentication > Emails > Templates. Subject: Confirm your Clicksyde admin login -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Confirm your Clicksyde admin login</title></head>
+<body style="margin:0;padding:0;background:#F7F6F3;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Confirm your email to finish setting up your Clicksyde admin login.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#F7F6F3;">
+<tr><td align="center" style="padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+  <tr><td style="padding:0 4px 20px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+      <td style="vertical-align:middle;"><img src="https://clicksyde.com/assets/logo-512.png" width="40" height="40" alt="" style="display:block;border:0;border-radius:10px;"></td>
+      <td style="vertical-align:middle;padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;color:#171512;">Clicksyde</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="background:#FFFFFF;border-radius:16px;border:1px solid #E8E4DD;padding:36px 32px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#171512;">
+    <h1 style="margin:0 0 14px;font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-0.5px;color:#171512;">Confirm your email</h1>
+    <p style="margin:0 0 12px;font-size:16px;line-height:1.55;color:#3A352F;">You've been invited to the <b>Clicksyde website admin</b>. Confirm your email to finish setting up your login.</p><p style="margin:0 0 12px;font-size:16px;line-height:1.55;color:#3A352F;">The first time you sign in, the admin asks you to create a password.</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 22px;"><tr>
+      <td style="border-radius:999px;background:#171512;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;font-weight:600;color:#FFFFFF;text-decoration:none;border-radius:999px;">Confirm and open the admin&nbsp;&rarr;</a></td>
+    </tr></table>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#6B655C;">This link works once and expires after 24 hours.</p>
+    <p style="margin:22px 0 0;font-size:13px;line-height:1.5;color:#6B655C;">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#D63A04;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
+  </td></tr>
+  <tr><td style="padding:20px 8px 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;color:#8A8378;text-align:center;">
+    Sent by Clicksyde to {{ .Email }}. If you weren't expecting this email, you can ignore it: nothing happens until the button is used.<br>
+    <a href="https://clicksyde.com" style="color:#8A8378;">clicksyde.com</a>
+  </td></tr>
+  </table>
+</td></tr></table>
+</body></html>

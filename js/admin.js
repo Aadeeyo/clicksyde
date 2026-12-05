@@ -1368,12 +1368,14 @@
         const manual = `Ask <b>${esc(email)}</b> to open <a href="${esc(adminUrl)}">${short}</a>, type their email and tap <b>No password? Email me a sign-in link</b>. <button class="linkish" type="button" data-copy>Copy the link</button>`;
         box.innerHTML = r.result === "emailed"
           ? `Invite emailed to <b>${esc(email)}</b>. The link opens this admin and asks them to create a password. Nothing in their inbox? Ask them to check spam, then use <b>Resend invite</b>.`
+          : r.result === "created"
+            ? `${esc(r.warning || "Their login was created, but the invite email may not arrive.")} ${manual}`
           : r.result === "added"
             ? `<b>${esc(email)}</b> is now an admin. They can sign in at <a href="${esc(adminUrl)}">${short}</a>.${r.warning ? " " + esc(r.warning) : ""}`
             : `Invite saved. ${r.warning ? esc(r.warning) : r.noEmail ? "No email was sent (the invite email isn't set up yet)." : "No email was sent."} ${manual}`;
         const cp = $("[data-copy]", box);
         if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(adminUrl); toast("Link copied."); } catch (_) { toast(adminUrl); } };
-        toast(r.result === "emailed" ? "Invite emailed." : r.result === "added" ? "Admin added." : "Invite saved.", r.result !== "emailed" && r.result !== "added");
+        toast(r.result === "emailed" ? "Invite emailed." : r.result === "added" ? "Admin added." : r.result === "created" ? "Added, but the email may not arrive." : "Invite saved.", r.result !== "emailed" && r.result !== "added");
       } catch (err) { fail(err); }
     };
     $$("[data-remove]").forEach((b) => b.onclick = async () => {

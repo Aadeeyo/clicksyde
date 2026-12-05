@@ -63,6 +63,15 @@ Deno.serve(async (req) => {
   });
   if (invErr) {
     const m = invErr.message || "";
+    const status = (invErr as { status?: number }).status || 0;
+    // Supabase's mail sending can time out after the login was already created
+    if (/timeout|timed out|deadline|upstream/i.test(m) || status === 502 || status === 504) {
+      const { data: team } = await asCaller.rpc("admin_team");
+      const created = Array.isArray(team) && team.some((r: { kind: string; email: string }) => r.kind === "admin" && (r.email || "").toLowerCase() === email);
+      return reply(200, created
+        ? { result: "created", warning: "Their login was created, but Supabase's email service timed out, so the invite may not arrive. Use Resend invite in a few minutes, or ask them to request a sign-in link at /admin.html." }
+        : { result: "saved", warning: "Supabase's email service timed out. Try Send invite again in a minute; if it keeps happening, set up your own email sender (README > Admins)." });
+    }
     const warning = /already.*registered|email_exists|already exists/i.test(m)
       ? "They've already set up their login, so no invite was needed. They can sign in at /admin.html with their password or a sign-in link."
       : /rate limit|too many/i.test(m)

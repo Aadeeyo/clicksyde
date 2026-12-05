@@ -94,7 +94,13 @@ How it works:
 - **Remove:** any admin can remove another, but not themselves, and never the last one. Pending invites can be cancelled.
 - **Passwords:** "Your password" on the same screen sets or changes the signed-in admin's password.
 - **How it's secured:** the database functions check `is_admin()`. The `admin-invite` function checks that the caller is an admin before it sends anything. No secret keys are in the browser or on Netlify.
-- **Sender (important):** the emails come from Supabase's built-in sender, "Supabase Auth <noreply@mail.app.supabase.io>". It sends only a few emails an hour and only to members of your Supabase organisation. Invites to anyone else won't arrive until you add your own sender. To do that, create an account with an email service (Resend is simplest), verify `clicksyde.com` with the DNS records it gives you in Namecheap, then enter its SMTP details under Supabase → Authentication → Emails → SMTP Settings (sender e.g. `Clicksyde <admin@clicksyde.com>`). The templates and function don't change.
+- **Sender (required for the branded emails):** Supabase only lets you edit email templates once custom SMTP is on, and switching it on without a working email service makes every invite fail with "upstream request timeout". Set up Resend (free):
+  1. Sign up at resend.com → Domains → Add `clicksyde.com`.
+  2. In Namecheap → Advanced DNS, add the records Resend shows (on the `send` subdomain plus a DKIM record; the existing email forwarding is untouched), then click Verify in Resend.
+  3. Resend → API Keys → create one with Sending access. Keep it private.
+  4. Supabase → Authentication → Emails → SMTP Settings: host `smtp.resend.com`, port `465`, username `resend`, password = the API key, sender `admin@clicksyde.com`, name `Clicksyde`. Save.
+  5. Raise the email limit under Authentication → Rate Limits if several people join at once.
+- **If an invite times out:** check Authentication → Users (the login may have been created anyway; use Resend invite) and Authentication → Logs for the reason. The Admins screen says when this happens.
 - **Fallback without the screen:** `supabase/admin/add_admin.sql`.
 
 ## SEO

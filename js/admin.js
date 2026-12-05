@@ -411,6 +411,7 @@
     if (!api) return;
     const [sec, arg] = (location.hash.slice(1) || "overview").split("/");
     $$("[data-nav]").forEach((a) => a.toggleAttribute("aria-current", a.dataset.nav === sec));
+    const cur = $("[data-nav][aria-current]"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest", inline: "nearest" });
     const v = view(); if (!v) return;
     v.innerHTML = `<p class="muted loading">Loading…</p>`;
     try {
@@ -1339,7 +1340,7 @@
         <div class="row-end span"><button class="btn btn-brand">Add admin</button></div>
         <div class="span" data-result hidden></div>
       </form>
-      <div class="table-wrap"><table class="tbl team"><thead><tr><th>Admin</th><th>Added</th><th></th></tr></thead><tbody>
+      <div class="table-wrap"><table class="tbl adm-team"><thead><tr><th>Admin</th><th>Added</th><th></th></tr></thead><tbody>
         ${admins.map((a) => `<tr><td><b>${esc(a.email)}</b>${a.is_me ? ' <span class="pill">You</span>' : a.pending === true ? ' <span class="pill">Invited</span><div class="small muted">Hasn\'t signed in yet</div>' : ""}</td><td class="muted">${day(a.created_at)}</td>
           <td class="r">${a.is_me ? "" : `${a.pending === true ? `<button class="btn btn-light" data-resend="${esc(a.email)}">Resend invite</button> ` : ""}<button class="btn btn-light danger" data-remove="${esc(a.user_id)}" data-email="${esc(a.email)}">Remove</button>`}</td></tr>`).join("")}
         ${invites.map((i) => `<tr><td><b>${esc(i.email)}</b> <span class="pill">Invited</span><div class="small muted">No invite email sent yet</div></td><td class="muted">${day(i.created_at)}</td>

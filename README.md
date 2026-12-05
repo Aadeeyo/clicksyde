@@ -73,7 +73,7 @@ The site follows each visitor's device setting (light or dark). The sun/moon but
 Admins manage each other from **Admins** in the admin panel. Set it up once per Supabase project (live, and staging if used):
 
 1. **SQL:** in the SQL Editor, run `supabase/migrations/20261204000000_clicksyde_admin_team.sql`, then `supabase/migrations/20261205000000_clicksyde_admin_invite_status.sql`. Staging's `setup.sql` already includes both.
-2. **Invite emails:** Supabase → Edge Functions → Deploy a new function → Via editor. Name it `admin-invite`, paste `supabase/functions/admin-invite/index.ts`, and deploy. Nothing else to set: Supabase gives the function its own keys, and the service key never leaves Supabase.
+2. **Invite emails:** Supabase → Edge Functions → Deploy a new function → Via editor. Name it exactly `admin-invite` (the editor suggests a random name; the function's URL must end in `/functions/v1/admin-invite`, or the Admins screen says it isn't deployed), paste `supabase/functions/admin-invite/index.ts`, and deploy. Nothing else to set: Supabase gives the function its own keys, and the service key never leaves Supabase.
 3. **Branded emails:** Supabase → Authentication → Emails → Templates. Paste each file from `supabase/email/` into its template and set the subject (it's in the comment at the top of each file):
 
 | Template | File | Subject |
